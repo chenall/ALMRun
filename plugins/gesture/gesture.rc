@@ -1,0 +1,12 @@
+// gesture.rc - 手势插件资源（IDD_GESTURE_RULES 给 GestureRulesDlg 嵌套弹窗用；
+// v4 改 PCF_PAGE 内嵌页后不再需要 IDD_GESTURE_CFG 模板——控件全部在
+// GesturePage.cpp::Gesture_CreateConfigPage 内代码创建于宿主容器 hwndPage）
+#include "resource.h"
+#include <winres.h>   // DS_SETFONT 等资源宏（rc 编译需要；MSVC 命令行 rc 不会自动带）
+
+IDD_GESTURE_RULES DIALOGEX 0, 0, 120, 60
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "手势例外程序"
+FONT 9, "Microsoft YaHei", 400, 0, 0x86
+BEGIN
+END

@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="源文件">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx</Extensions>
+    </Filter>
+    <Filter Include="头文件">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+    <Filter Include="资源文件">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="第三方">
+      <UniqueIdentifier>{A1B2C3D4-5E6F-4071-8A9B-0C1D2E3F4A5B}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\core\SqliteDb.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\app\App.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="third_party\SQLiteCpp\src\Database.cpp"><Filter>第三方</Filter></ClCompile>
+    <ClCompile Include="third_party\SQLiteCpp\src\Statement.cpp"><Filter>第三方</Filter></ClCompile>
+    <ClCompile Include="third_party\SQLiteCpp\src\Column.cpp"><Filter>第三方</Filter></ClCompile>
+    <ClCompile Include="third_party\SQLiteCpp\src\Transaction.cpp"><Filter>第三方</Filter></ClCompile>
+    <ClCompile Include="third_party\SQLiteCpp\src\Savepoint.cpp"><Filter>第三方</Filter></ClCompile>
+    <ClCompile Include="third_party\SQLiteCpp\src\Backup.cpp"><Filter>第三方</Filter></ClCompile>
+    <ClCompile Include="third_party\SQLiteCpp\src\Exception.cpp"><Filter>第三方</Filter></ClCompile>
+    <ClCompile Include="third_party\SQLiteCpp\sqlite3\sqlite3.c"><Filter>第三方</Filter></ClCompile>
+    <ClCompile Include="src\ui\MainFrame.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\theme\Theme.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\core\Command.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\core\DirMonitor.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\ui\ResultList.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\search\PinyinFilter.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\core\HotkeyManager.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\ui\TrayIcon.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\app\SystemServices.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\app\AppConfig.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\core\GestureSeq.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\plugin\PluginHost.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\ui\CmdManagerDlg.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\ui\ConfigDlg.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\ui\AddCmdDlg.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\search\EverythingSearch.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\plugin\LuaEngine.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\plugin\LuaApi.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\theme\Skin.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\app\IniUtil.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\core\LegacyCompat.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\ui\PluginMgrDlg.cpp"><Filter>源文件</Filter></ClCompile>
+    <ClCompile Include="src\ui\PluginPageDlg.cpp"><Filter>源文件</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\stdafx.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\core\SqliteDb.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\app\App.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\app\AppMessages.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\app\AppConfig.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\core\GestureSeq.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\plugin\PluginHost.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="plugin_api\AlmrunPluginApi.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\MainFrame.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\theme\Theme.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\core\Command.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\core\DirMonitor.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\SearchEdit.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\ResultList.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\search\PinyinFilter.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\search\PinyinTable.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\core\HotkeyManager.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\HotkeyCtrl.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\TrayIcon.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\app\SystemServices.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\theme\Skin.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\plugin\LuaEngine.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\CmdManagerDlg.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\ConfigDlg.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\AddCmdDlg.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\search\EverythingSearch.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\resource.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\app\DebugLog.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\app\IniUtil.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\core\LegacyCompat.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\AboutDlg.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\DirDlg.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\DlgSkin.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\ParamDlg.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\PluginMgrDlg.h"><Filter>头文件</Filter></ClInclude>
+    <ClInclude Include="src\ui\PluginPageDlg.h"><Filter>头文件</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="src\resource.rc"><Filter>资源文件</Filter></ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\res\app.ico"><Filter>资源文件</Filter></None>
+  </ItemGroup>
+</Project>

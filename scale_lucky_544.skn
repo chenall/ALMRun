@@ -1,0 +1,23 @@
+[skinvalues]
+skintype=scale
+fontsize=23
+fontbold=1
+fontname=Segoe UI
+textcolor=#ff0000
+textbackcolor=#0d0a08
+titletextcolor=#080808
+inputwindowcolor=#2c241b
+icondefault=scale_dark.ico
+listfocusbgcolor=#352121
+listtitlecolor=#00ff00
+windowcolor=#2c241b
+buttonarrowcolor=#ae9d3d
+buttonoutlinecolor=#2c241b
+buttonfillcolor=#0d0a08
+showcombo=0
+listfontname=Segoe UI
+listfontsize=16
+listtextcolor=#f7e059
+listfocustextcolor=#8907f2
+titlefontsize=22
+skinbrightness=100

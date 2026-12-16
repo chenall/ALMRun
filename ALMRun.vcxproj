@@ -1,0 +1,281 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <!-- 版本号唯一来源：升版本只需改 VersionMajor / VersionMinor 两处 -->
+  <PropertyGroup Label="Version">
+    <VersionMajor>2</VersionMajor>
+    <VersionMinor>0</VersionMinor>
+  </PropertyGroup>
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{7C4EB0D6-11A5-4D73-9401-D716B9AFA27E}</ProjectGuid>
+    <RootNamespace>ALMRun</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>ALMRun</ProjectName>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <!-- 目标系统: Win7 SP1 (NT 6.1)。由 stdafx.h 与以下宏共同声明 -->
+  <!-- 配置级设置: 工具集 v143, Unicode, 静态运行库(绿色免依赖) -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)obj\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>ALMRun</TargetName>
+  </PropertyGroup>
+
+  <!-- 平台目标: Win32/x86 -> x86 / x64 -->
+  <PropertyGroup>
+    <PlatformTarget Condition="'$(Platform)'=='Win32' or '$(Platform)'=='x86'">x86</PlatformTarget>
+    <PlatformTarget Condition="'$(Platform)'=='x64'">x64</PlatformTarget>
+  </PropertyGroup>
+
+  <!-- LuaJIT 静态库（按平台选择；由预构建 build_luajit.bat 生成） -->
+  <PropertyGroup>
+    <LuaLib Condition="'$(Platform)'=='Win32' or '$(Platform)'=='x86'">lua51_x86.lib</LuaLib>
+    <LuaLib Condition="'$(Platform)'!='Win32' and '$(Platform)'!='x86'">lua51.lib</LuaLib>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <Optimization>Disabled</Optimization>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;_DEBUG;_UNICODE;UNICODE;_WIN32_WINNT=0x0601;WINVER=0x0601;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third_party\WTL\include;$(ProjectDir)third_party\luajit;$(ProjectDir)third_party\everything;$(ProjectDir)third_party\SQLiteCpp\include;$(ProjectDir)third_party\SQLiteCpp\sqlite3;$(ProjectDir)src;$(ProjectDir)src\app;$(ProjectDir)src\ui;$(ProjectDir)src\core;$(ProjectDir)src\plugin;$(ProjectDir)src\theme;$(ProjectDir)src\search;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <!-- 源码/执行字符集均为 UTF-8，避免中文注释在 GBK 代码页下错乱 -->
+      <AdditionalOptions>/utf-8 /wd4127 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link Condition="'$(Configuration)'=='Debug'">
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <!-- lua51.lib 以 Release/MT 预构建，Debug /MTd 链接时忽略 Release 默认库，消除 LNK4098 -->
+      <IgnoreDefaultLibraryNames>LIBCMT</IgnoreDefaultLibraryNames>
+      <!-- comdlg32.lib: GetOpenFileNameW / GetSaveFileNameW（AddCmdDlg、CmdManagerDlg、ConfigDlg 用到） -->
+      <AdditionalDependencies>$(LuaLib);comctl32.lib;comdlg32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;dwmapi.lib;uxtheme.lib;advapi32.lib;imm32.lib;msimg32.lib;wininet.lib;version.lib;gdiplus.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)third_party\luajit;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+    <!-- rc.exe 无 /utf-8：UTF-8 头文件若没有 BOM 会按 ANSI(936) 解析，中文注释可能吞掉
+         紧随其后的 #define（资源 ID 退化成字符串名，DoModal 找不到模板）。
+         src\resource.h 目前靠 BOM 侥幸正常，这里显式钉 UTF-8 代码页防回归。 -->
+    <ResourceCompile>
+      <AdditionalOptions>/c65001 %(AdditionalOptions)</AdditionalOptions>
+    </ResourceCompile>
+    <PreBuildEvent>
+      <!-- LuaJIT 静态库已存在时直接跳过（避免每次解析脚本；首次或 force 时生成） -->
+      <Command>if not exist "$(ProjectDir)third_party\luajit\$(LuaLib)" call "$(ProjectDir)third_party\luajit\build_luajit.bat" $(PlatformName)</Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;_UNICODE;UNICODE;_WIN32_WINNT=0x0601;WINVER=0x0601;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)third_party\WTL\include;$(ProjectDir)third_party\luajit;$(ProjectDir)third_party\everything;$(ProjectDir)third_party\SQLiteCpp\include;$(ProjectDir)third_party\SQLiteCpp\sqlite3;$(ProjectDir)src;$(ProjectDir)src\app;$(ProjectDir)src\ui;$(ProjectDir)src\core;$(ProjectDir)src\plugin;$(ProjectDir)src\theme;$(ProjectDir)src\search;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <!-- 源码/执行字符集均为 UTF-8，避免中文注释在 GBK 代码页下错乱 -->
+      <AdditionalOptions>/utf-8 /wd4127 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <!-- LNK1318 根治：宿主 Release 的 vc143.pdb 会被 mspdbsrv 写坏
+           （PDB 膨胀到 3.1~3.4MB 时必失败，成功时仅约 660KB）。
+            DebugFastLink 生成不含完整类型记录的小 PDB，既绕开 mspdbsrv 大数据损坏，
+            又保留调试能力（回退为 false 则 Release 完全不带 PDB）。 -->
+      <GenerateDebugInformation>DebugFastLink</GenerateDebugInformation>
+      <!-- comdlg32.lib: GetOpenFileNameW / GetSaveFileNameW（AddCmdDlg、CmdManagerDlg、ConfigDlg 用到） -->
+      <AdditionalDependencies>$(LuaLib);comctl32.lib;comdlg32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;dwmapi.lib;uxtheme.lib;advapi32.lib;imm32.lib;msimg32.lib;wininet.lib;version.lib;gdiplus.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)third_party\luajit;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+    <!-- rc.exe 无 /utf-8：UTF-8 头文件若没有 BOM 会按 ANSI(936) 解析，中文注释可能吞掉
+         紧随其后的 #define（资源 ID 退化成字符串名，DoModal 找不到模板）。
+         src\resource.h 目前靠 BOM 侥幸正常，这里显式钉 UTF-8 代码页防回归。 -->
+    <ResourceCompile>
+      <AdditionalOptions>/c65001 %(AdditionalOptions)</AdditionalOptions>
+    </ResourceCompile>
+    <PreBuildEvent>
+      <!-- LuaJIT 静态库已存在时直接跳过（避免每次解析脚本；首次或 force 时生成） -->
+      <Command>if not exist "$(ProjectDir)third_party\luajit\$(LuaLib)" call "$(ProjectDir)third_party\luajit\build_luajit.bat" $(PlatformName)</Command>
+    </PreBuildEvent>
+    <PostBuildEvent>
+      <!-- 1) 先把构建出的 exe 同步进 dist：dist 即部署目录，插件已由各自 OutDir 直出到
+           dist\plugins\<name>\，exe 由这里补齐，保证 dist 始终是成套的 Release 组合。
+           ALMRun 正在运行时 dist\ALMRun.exe 会被占用，此时仅警告不阻断构建。
+           2) 发布打包：整体打包 dist\*（先删旧 zip 避免残留）。
+           注意：不可再额外打包 $(OutDir)ALMRun.exe —— dist\ 下已有同名文件，7z 会报
+           "Duplicate filename on disk: ALMRun.exe" 并以退出码 2 导致构建失败。 -->
+      <Command>copy /y "$(OutDir)ALMRun.exe" "$(SolutionDir)dist\ALMRun.exe" || echo [WARN] dist\ALMRun.exe is busy, sync skipped
+if exist "$(SolutionDir)ALMRun-$(Platform)-Release.zip" del /q "$(SolutionDir)ALMRun-$(Platform)-Release.zip"
+"C:\Program Files\7-Zip\7z.exe" a -tzip -y "$(SolutionDir)ALMRun-$(Platform)-Release.zip" "$(SolutionDir)dist\*" -xr!*.pdb -xr!*.iobj -xr!*.ipdb -xr!*.lib -xr!*.exp -xr!*.log -xr!config 1&gt;nul</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <ClInclude Include="src\stdafx.h" />
+    <ClInclude Include="src\app\DebugLog.h" />
+    <ClInclude Include="src\core\LegacyCompat.h" />
+    <ClInclude Include="src\app\App.h" />
+    <ClInclude Include="src\app\AppMessages.h" />
+    <ClInclude Include="src\app\AppConfig.h" />
+    <ClInclude Include="src\core\GestureSeq.h" />
+    <ClInclude Include="src\plugin\PluginHost.h" />
+    <ClInclude Include="plugin_api\AlmrunPluginApi.h" />
+    <ClInclude Include="src\ui\MainFrame.h" />
+    <ClInclude Include="src\theme\Theme.h" />
+    <!-- 以下 4 个头此前漏登记（源码中确被 include，仅 IDE 显示/依赖跟踪缺失） -->
+    <ClInclude Include="src\ui\DirDlg.h" />
+    <ClInclude Include="src\app\IniUtil.h" />
+    <ClInclude Include="src\ui\ParamDlg.h" />
+    <ClInclude Include="src\core\SqliteDb.h" />
+    <ClInclude Include="src\core\Command.h" />
+    <ClInclude Include="src\core\DirMonitor.h" />
+    <ClInclude Include="src\ui\SearchEdit.h" />
+    <ClInclude Include="src\ui\ResultList.h" />
+    <ClInclude Include="src\search\PinyinFilter.h" />
+    <ClInclude Include="src\search\PinyinTable.h" />
+    <ClInclude Include="src\core\HotkeyManager.h" />
+    <ClInclude Include="src\ui\HotkeyCtrl.h" />
+    <ClInclude Include="src\ui\DlgSkin.h" />
+    <ClInclude Include="src\ui\TrayIcon.h" />
+    <ClInclude Include="src\app\SystemServices.h" />
+    <ClInclude Include="src\theme\Skin.h" />
+    <ClInclude Include="src\plugin\LuaEngine.h" />
+    <ClInclude Include="src\ui\CmdManagerDlg.h" />
+    <ClInclude Include="src\ui\ConfigDlg.h" />
+    <ClInclude Include="src\ui\PluginMgrDlg.h" />
+    <ClInclude Include="src\ui\PluginPageDlg.h" />
+    <ClInclude Include="src\ui\AddCmdDlg.h" />
+    <ClInclude Include="src\ui\AboutDlg.h" />
+    <ClInclude Include="src\search\EverythingSearch.h" />
+    <ClInclude Include="src\resource.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\core\SqliteDb.cpp" />
+    <ClCompile Include="third_party\SQLiteCpp\src\Database.cpp" />
+    <ClCompile Include="third_party\SQLiteCpp\src\Statement.cpp" />
+    <ClCompile Include="third_party\SQLiteCpp\src\Column.cpp" />
+    <ClCompile Include="third_party\SQLiteCpp\src\Transaction.cpp" />
+    <ClCompile Include="third_party\SQLiteCpp\src\Savepoint.cpp" />
+    <ClCompile Include="third_party\SQLiteCpp\src\Backup.cpp" />
+    <ClCompile Include="third_party\SQLiteCpp\src\Exception.cpp" />
+    <ClCompile Include="third_party\SQLiteCpp\sqlite3\sqlite3.c">
+      <CompileAs>CompileAsC</CompileAs>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <PreprocessorDefinitions>SQLITE_ENABLE_FTS5;SQLITE_THREADSAFE=2;SQLITE_DEFAULT_FOREIGN_KEYS=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="src\app\App.cpp" />
+    <ClCompile Include="src\ui\MainFrame.cpp" />
+    <ClCompile Include="src\theme\Theme.cpp" />
+    <ClCompile Include="src\core\Command.cpp" />
+    <ClCompile Include="src\core\DirMonitor.cpp" />
+    <ClCompile Include="src\ui\ResultList.cpp" />
+    <ClCompile Include="src\search\PinyinFilter.cpp" />
+    <ClCompile Include="src\core\HotkeyManager.cpp" />
+    <ClCompile Include="src\core\LegacyCompat.cpp" />
+    <ClCompile Include="src\ui\TrayIcon.cpp" />
+    <ClCompile Include="src\app\SystemServices.cpp" />
+    <ClCompile Include="src\app\AppConfig.cpp" />
+    <ClCompile Include="src\core\GestureSeq.cpp" />
+    <ClCompile Include="src\plugin\PluginHost.cpp" />
+    <ClCompile Include="src\ui\CmdManagerDlg.cpp" />
+    <ClCompile Include="src\ui\ConfigDlg.cpp" />
+    <ClCompile Include="src\ui\PluginMgrDlg.cpp" />
+    <ClCompile Include="src\ui\PluginPageDlg.cpp" />
+    <ClCompile Include="src\ui\AddCmdDlg.cpp" />
+    <ClCompile Include="src\search\EverythingSearch.cpp" />
+    <ClCompile Include="src\plugin\LuaEngine.cpp" />
+    <ClCompile Include="src\plugin\LuaApi.cpp" />
+    <ClCompile Include="src\theme\Skin.cpp" />
+    <ClCompile Include="src\app\IniUtil.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="src\resource.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\res\app.ico" />
+  </ItemGroup>
+
+  <!-- WTL 10.0.10320 头文件随项目提供（third_party\WTL\include），无需 NuGet -->
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- 编译前生成 src/Version.h：build/rev 取当前日期时间（yyMM.dHH），
+       纯 MSBuild 内置能力（属性函数 + WriteLinesToFile），不依赖 PowerShell/区域设置 -->
+  <Target Name="GenVersionHeader" BeforeTargets="ClCompile;ResourceCompile">
+    <PropertyGroup>
+      <VersionBuild>$([System.DateTime]::Now.ToString('yyMM'))</VersionBuild>
+      <!-- rev = 日(d,不带前导零)+时(HH)：避免字段以0开头导致文件版本/产品版本不一致，如 121 表示 1日21时 -->
+      <VersionRev>$([System.DateTime]::Now.ToString('dHH'))</VersionRev>
+      <VersionStr>$(VersionMajor).$(VersionMinor).$(VersionBuild).$(VersionRev)</VersionStr>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(ProjectDir)src\Version.h" Overwrite="true"
+      Lines="#pragma once&#xA;&#xA;#define VERSION_MAJOR   $(VersionMajor)&#xA;#define VERSION_MINOR   $(VersionMinor)&#xA;#define VERSION_BUILD   $(VersionBuild)&#xA;#define VERSION_REV     $(VersionRev)&#xA;#define VERSION_STR     &quot;$(VersionStr)&quot;&#xA;" />
+    <Message Importance="high" Text="[Version] generated: $(VersionStr)" />
+  </Target>
+</Project>

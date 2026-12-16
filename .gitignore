@@ -1,0 +1,50 @@
+# 编译生成物
+src/Version.h
+bin/
+obj/
+*.zip
+
+# 插件链接中间产物（dist 是发布/运行目录，这些不应入库）
+dist/**/*.pdb
+dist/**/*.exp
+dist/**/*.lib
+dist/**/*.iobj
+dist/**/*.ipdb
+
+# 构建/运行产物（exe、插件输出、运行时数据库）
+dist/ALMRun.exe
+dist/plugins/
+dist/config/*.db
+dist/config/*.db-shm
+dist/config/*.db-wal
+third_party/luajit/*.obj
+third_party/luajit/*.lib
+
+# 插件工程中间产物（vcxproj 默认 OutDir/IntDir）
+plugins/*/build/
+
+# 构建中间目录（build/m33、build/<plugin> 等 obj/exe 产物）
+# 仅放行 build/tests 下的脚本源码（py/sh/cpp）
+build/*
+!build/tests/
+!build/tests/*.py
+!build/tests/*.sh
+!build/tests/*.cpp
+!build/tests/*.h
+!build/tests/hooktest_fixture/
+!build/tests/hooktest_fixture/*.lua
+build/tests/hooktest_env/
+# UI 冒烟隔离环境与产物（每次由 ui_launch.py 重建）
+build/tests/ui_env/
+build/tests/ui_state.txt
+build/tests/ui_*.bmp
+build/tests/__pycache__/
+build/**/*.exe
+build/**/*.obj
+build/**/*.png
+build/**/*.pdb
+build/**/*.log
+build/**/*.txt
+
+# AI 工作目录（记忆/日志，属本机会话数据）
+.workbuddy/

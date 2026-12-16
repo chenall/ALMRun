@@ -1,0 +1,383 @@
+﻿ALMRun Lua API 参考
+=====================
+
+本文档介绍 ALMRun 脚本接口中可用的全部 Lua 全局函数。
+所有函数均为全局可直接调用；每个 API 以 PascalCase 正式名称作条目标题，
+旧命名（小驼峰/小写，含 Windows API 同名名）一律作为“别名”在条目下列出，
+新旧名称可混用，旧脚本不受影响。
+
+约定：
+- 窗口句柄（HWND）在 Lua 中以整数表示，可用 FindWindow / GetForegroundWindow 等取得。
+- 字符串参数均支持 UTF-8 编码的中文。
+- 未特别说明返回值的函数返回 nil。
+
+------------------------------------------------------------
+1. 程序 / Shell
+------------------------------------------------------------
+
+ShellExecute(cmd [, arg [, workdir [, show]]]) -> boolean
+    执行程序或打开文档（ShellExecute 语义）。
+    cmd    ：程序路径、命令名或文件/网址。
+    arg    ：命令行参数（可选）。
+    workdir：工作目录（可选）。
+    show   ：窗口显示方式字符串，如 "normal"/"max"（可选）。
+    返回是否成功。
+    别名：shellExecute、run。
+
+KeyPress("mod+key")
+    模拟按键组合，如 KeyPress("ctrl+s")、KeyPress("enter")。
+    支持的修饰键：ctrl、alt、shift、win；主键支持字母、数字、
+    enter/esc/tab/space/back/delete/insert/home/end/方向键/f1-f24。
+    别名：keyPress。
+
+EnterKey("S-F10") / EnterKey("a","b")
+    模拟按键（原版风格），支持变长参数依次按下。
+    修饰键前缀用 A（Alt）/ C（Ctrl）/ W 或 M（Win）/ S（Shift），以 '-' 连接，
+    如 "S-F10"、"A-C-c"；单个参数如 "a" 直接按该键。
+    别名：enterKey。
+
+EnterText(text)
+    向当前前台窗口逐字符输入文本（Unicode 输入，自动延时 300ms）。
+    别名：enterText。
+
+InputBox(msg [, caption [, defvalue]]) -> string | nil
+    弹出模态输入框。defvalue 以 '*' 开头时显示为密码框且初值清空。
+    点“确定”返回输入字符串，点“取消”返回 nil。
+
+Sleep(ms)
+    延时指定毫秒数。
+    别名：sleep。
+
+wxURL(uri [, proxy]) -> string
+    通过 HTTP 请求指定网址，返回网页内容字符串；出错返回 "Error: ..."。
+    proxy：代理地址（可选）。
+
+------------------------------------------------------------
+2. 命令 / 热键
+------------------------------------------------------------
+
+AddCommand(name, path [, args]) -> integer
+    新增一条命令（位置参数形式）。返回命令热键 action id；
+    名称或热键冲突返回 -1。
+    name：命令名；path：程序路径；args：命令行参数。
+    别名：addCommand。
+
+AddCommand{ name=.., key=.., cmd=<字符串或函数>, desc=.., workDir=.., gesture=.. } -> integer
+    新增一条命令（表形式）。
+    key ：指定后立即注册系统级热键。
+    cmd ：字符串为“程序 参数”（自动拆分），函数则为 Lua 回调命令——
+          命令触发时调用 function(args, cmdID, flags)，
+          args=用户参数、cmdID=-1、flags 恒为 0。
+          字符串拆分规则（依次尝试）：":::" 显式分隔；含 "://" 的 URL
+          不拆分；带引号路径按闭引号拆；逐空格探测候选（剥掉 @?*+>| 前缀、
+          展开 %VAR% 后）真实存在或为 PATH 命令则拆；都失败再按文本启发式
+          （首个 "空格+(-|/|)+字母"，或首个含点号 token 结尾）拆分；
+          无法拆分时整条作为路径。
+    gesture：鼠标手势绑定（可选），方向序列字符串，如 "URD"=上右上。
+          手势触发时等同选中该命令执行。序列为 1..8 段的 U/D/L/R
+          （大小写不敏感，也接受箭头字符 ↑↓←→）。
+    返回命令热键 action id；冲突返回 -1。
+    别名：addCommand。
+
+EnableCommandKey(id)
+    根据 AddCommand 返回的 id 重新注册该命令的系统热键。
+    别名：enableCommandKey。
+
+DisableCommandKey(id)
+    根据 AddCommand 返回的 id 注销该命令的系统热键。
+    别名：disableCommandKey。
+
+ReConfig()
+    重新加载 Lua 配置脚本（等同菜单/托盘“刷新命令”）。
+
+TestConfig()
+    执行一次配置运行（RunConfig）。
+
+DbgLog(...)
+    写入调试日志（写 exe 同目录 almrun_debug.log，带时间戳，
+    受环境变量 ALMRUN_DEBUG 控制）。各参数 tostring 后以空格连接，
+    需要格式化请用 string.format。
+
+------------------------------------------------------------
+3. 窗口：标题 / 移动 / 大小
+------------------------------------------------------------
+
+WinGetTitle() -> string
+    取当前前台窗口标题。
+    别名：winGetTitle。
+
+SetWindowText(title, newTitle)
+    按标题找到窗口并改其标题。
+    别名：winSetTitle、setWindowText。
+
+MoveWindow(title, x, y)
+    按标题移动窗口到指定屏幕坐标（保持原大小）。
+    别名：winMove、setWindowPosition。
+
+SetWindowSize(title, w, h)
+    按标题调整窗口大小（保持原位）。
+    别名：winResize、setWindowSize。
+
+GetWindowSize(hwnd) -> width, height
+    返回窗口宽、高。
+    别名：getWindowSize。
+
+GetWindowPosition(hwnd) -> x, y
+    返回窗口左上角坐标。
+    别名：getWindowPosition。
+
+GetWindowRect(hwnd) -> left, top, width, height
+    返回窗口完整矩形（WinAPI 同名）。
+
+------------------------------------------------------------
+4. 窗口：显示 / 置顶 / 关闭
+------------------------------------------------------------
+
+WinShow(title) / WinHide(title) / WinMinimize(title) /
+WinMaximize(title) / WinRestore(title)
+    按标题显示/隐藏/最小化/最大化/还原窗口。
+    别名：winShow / winHide / winMinimize / winMaximize / winRestore。
+
+WinClose(title)
+    按标题向窗口发送关闭消息（WM_CLOSE）。
+    别名：winClose、closeWindow。
+
+SetTopMost(title [, on])
+    按标题置顶（on 默认 true）或取消置顶（false）。
+    别名：setTopMost。
+
+ShowWindow(hwnd [, show])
+    按句柄设置窗口显示方式。show 为 normal/max/min/hide/restore，
+    缺省 normal；hwnd 缺省取前台窗口。
+    别名：showWindow。
+
+GetWindowText(hwnd) -> string
+    取指定窗口标题；hwnd 缺省取前台窗口。
+
+------------------------------------------------------------
+5. 窗口：前台 / 激活 / 状态
+------------------------------------------------------------
+
+GetForegroundWindow() -> hwnd
+    返回当前前台窗口句柄。
+    别名：getForegroundWindow。
+
+SetForegroundWindow(hwnd)
+    激活指定窗口到前台。
+    别名：setForegroundWindow。
+
+IsZoomed(hwnd) -> boolean
+    窗口是否最大化（WS_MAXIMIZE）。
+    别名：isWindowMax。
+
+IsIconic(hwnd) -> boolean
+    窗口是否最小化（WS_MINIMIZE）。
+    别名：isWindowMin。
+
+IsWindowVisible(hwnd) -> boolean
+    窗口是否可见。
+    别名：isWindowShown。
+
+------------------------------------------------------------
+6. 窗口：查找
+------------------------------------------------------------
+
+FindWindow([class], title) -> hwnd
+    按类名+标题查找窗口。只传一个参数时视为标题。
+    class 可省略（传空/缺省）。
+    别名：findWindow。
+
+FindWindowEx([parent], [class], title) -> hwnd
+    查找子窗口。parent 缺省为桌面；class 可省略。
+    传一个参数时为 title；传两个参数时为 (class, title)。
+    别名：findWindowEx。
+
+SetWindowPos(hwnd, x, y, w, h)
+    同时设置窗口位置与大小（保持 Z 序）。
+
+------------------------------------------------------------
+7. 剪贴板
+------------------------------------------------------------
+
+SetClipboardData(text)
+    将文本写入系统剪贴板。
+    别名：setClipboard。
+
+GetClipboardData() -> string
+    读取系统剪贴板文本（空则返回空串）。
+    别名：getClipboard（功能相同，共用一个实现）。
+
+------------------------------------------------------------
+8. 鼠标
+------------------------------------------------------------
+
+GetCursorPos() -> x, y
+    返回鼠标当前屏幕坐标。
+    别名：getMousePosition。
+
+SetCursorPos(x, y)
+    移动鼠标到指定屏幕坐标。
+    别名：setMousePosition。
+
+------------------------------------------------------------
+9. 目录 / 文件
+------------------------------------------------------------
+
+GetCurrentDirectory() -> string
+    返回当前工作目录。
+    别名：getCurrentDir。
+
+GetTempPath() -> string
+    返回系统临时目录。
+    别名：getTempDir。
+
+GetHomeDir() -> string
+    返回用户主目录（CSIDL_PROFILE）。
+    别名：getHomeDir。
+
+GetDesktopDir() -> string
+    返回桌面目录。
+    别名：getDesktopDir。
+
+GetShellFolder([CSIDL]) -> string
+    返回系统特殊文件夹路径；缺省为个人文件夹。
+    CSIDL 取常见值如 0x1A（桌面）、0x25（我的文档）等，详见 doc/CSIDL.TXT。
+
+FileExists(path) -> boolean    文件是否存在。
+DirExists(path) -> boolean    目录是否存在。
+
+ListDir(path [, spec [, sub]]) -> table | nil
+    列出目录中匹配文件（完整路径，1-based 表）。
+    spec：通配符，如 "*.exe"；也可省略 '*' 写成 ".exe"。缺省 "*.*"。
+    sub ：-1 无限递归 / 0 不递归（缺省）/ N 递归 N 层。
+    无匹配时返回 nil。
+
+------------------------------------------------------------
+10. 环境变量
+------------------------------------------------------------
+
+GetEnv(NAME) -> string | nil
+    读取环境变量；不存在返回 nil。
+
+SetEnv(var, value)
+    设置环境变量；value 为空或省略则删除该变量。
+
+预置全局（Lua 变量，可直接读；同时已注入进程环境块供子进程继承）：
+    ALMRUN_HOME / ALMRUN_ROOT = exe 所在目录；ALMRUN_DRIVE = 其盘符（如 "D:"）
+    ALMRUN_SYS   = "x64"/"x86"（原生架构）
+    ALMRUN_EXPLORER = 默认文件管理器（"explorer"）
+    ALMRUN_CONFIG_PATH = exe 所在目录（原版兼容全局；ALMRun.lua 加载器
+      依赖它过滤下划线开头的脚本文件）
+    %Desktop%/%Programs%/%CommonDesktop%/%CommonPrograms% = 对应特殊文件夹
+（以上亦可用 GetEnv 读取）
+
+------------------------------------------------------------
+11. 信息提示
+------------------------------------------------------------
+
+message(text)
+    弹出信息对话框（标题“ALMRun”，仅确定按钮）。
+
+MessageBox(msg [, caption [, style]]) -> integer
+    可定制样式对话框，返回按钮值（IDOK=1、IDCANCEL=2 等）。
+    style 为 MessageBox 风格标志，缺省 MB_OK。
+
+------------------------------------------------------------
+12. 回收站
+------------------------------------------------------------
+
+EmptyRecycleBin()
+    清空回收站（忽略失败）。
+    别名：emptyRecycleBin、SHEmptyRecycleBin。
+
+------------------------------------------------------------
+13. 配置
+------------------------------------------------------------
+
+ConfigGet(key) -> string
+    读取 ALMRun.ini 的 [lua] 段指定键。
+    别名：configGet。
+
+ConfigSet(key, value)
+    写入 ALMRun.ini 的 [lua] 段指定键。
+    别名：configSet。
+
+Config(key) -> string           读取（同 ConfigGet）。
+Config(key, value)              写入（同 ConfigSet）。
+Config{table}                   批量写入，如 Config{ a=1, b="x" }。
+    别名：config（即 ConfigGet / ConfigSet 的组合形式）。
+
+------------------------------------------------------------
+14. 定时器
+------------------------------------------------------------
+
+SetTimer(ms, oneShot, func) -> handler
+    创建定时器，ms 毫秒后调用 func()；oneShot 为 true 只执行一次。
+    返回 handler 供 ClearTimer 使用。
+    别名：setTimer。
+
+ClearTimer(handler)
+    按 handler 注销定时器。
+    别名：clearTimer。
+
+------------------------------------------------------------
+15. 鼠标手势
+------------------------------------------------------------
+说明：序列为 1..8 段的方向字符，U=上、D=下、L=左、R=右
+（大小写不敏感，也接受箭头字符 ↑↓←→）。
+默认按住右键拖动画出序列（可在参数配置中更改触发键/阈值/开关）。
+匹配优先级：脚本手势 > 命令绑定手势 > addCommand{gesture=} 命令。
+
+RegisterGesture(seq, func) -> boolean
+    注册脚本级手势：任意窗口画出序列后执行 func()。
+    同一序列重复注册会替换旧回调；序列非法返回 false。
+    示例：RegisterGesture("RDL", function() MessageBox("手势!") end)
+    别名：registerGesture。
+
+ClearGesture()
+    清除当前全部脚本级手势（重载脚本时自动调用，
+    脚本也可主动调用以重建手势表）。
+    别名：clearGesture。
+
+------------------------------------------------------------
+16. 钩子：命令执行拦截
+------------------------------------------------------------
+
+CmdCallFunc(exe, args, workDir, show) -> boolean | nil
+    命令执行钩子：脚本定义该全局函数后，每条普通命令在执行前都会
+    调用它，由脚本决定接管或放行。
+    主程序在调用前已统一完成全部预处理，参数为成品：
+      exe    ：命令路径。前缀（? @ > * + |）已剥离，
+               {%p}/{%p+}/{%c}/{%wt}/{%wd} 已替换，%VAR% 已展开。
+      args   ：参数串。占位符已替换、环境变量已展开；
+               命令未含 {%p}/{%p+} 时用户输入参数已追加在末尾。
+      workDir：工作目录，已展开；命令未指定时已缺省推导为 exe 所在目录。
+      show   ：窗口显示方式，"normal"/"min"/"max"/"hide"
+               （命令 '@' 前缀强制为 "hide"）。
+    返回 true  = 脚本接管执行（主程序不再启动该命令）；
+    返回 false/nil = 放行，主程序用 ShellExecute 执行。
+    接管后可用 ShellExecute(exe, args, workDir, show) 启动，
+    或完全自定义执行方式（审计、改写、拦截等）。
+    优先级说明：
+      - '?' 唯一进程命令若目标已运行（窗口已激活/已提示），不进入钩子；
+      - '{%p+}' 强制参数输入框在钩子之前弹出，用户取消则不进入钩子；
+      - 内置命令（{win}d 显示桌面 / {win}l 锁屏）不进入钩子；
+      - Lua 脚本命令（--LUA）、Lua 函数回调命令、外置插件命令不进入钩子；
+      - 钩子内部出错按“已接管”处理（主程序不回退执行，避免二次启动），
+        错误详情写入调试日志（DbgLog / ALMRUN_DEBUG）。
+    示例：
+      function CmdCallFunc(exe, args, workDir, show)
+          if exe:lower():find("game.exe") then
+              MessageBox("上班时间禁止游戏！")
+              return true                 -- 拦截
+          end
+          return false                    -- 其余放行
+      end
+
+__CmdCallFunc(exe, args, workDir, show) -> boolean
+    默认命令调用函数（base.lua 提供）：直通 ShellExecute 启动。
+    自定义 CmdCallFunc 想保留默认启动行为时委托它即可：
+      function CmdCallFunc(exe, args, workDir, show)
+          DbgLog("启动:", exe, args)
+          return __CmdCallFunc(exe, args, workDir, show)
+      end
